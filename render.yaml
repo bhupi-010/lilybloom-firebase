@@ -1,0 +1,34 @@
+# Render Blueprint — deploy backend (src/server) + PostgreSQL
+# 1. Push to GitHub, then Dashboard → New + → Blueprint → connect this repo
+# 2. Render creates lilybloom-db (Postgres) + lilybloom-api (Web Service). DATABASE_URL is linked automatically.
+# 3. In lilybloom-api → Environment, add: ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, SESSION_SECRET,
+#    COOKIE_SECRET, CLIENT_URL_PROD, ALLOWED_ORIGINS (see src/server/.env.example and DEPLOYMENT.md)
+
+services:
+  - type: web
+    name: lilybloom-api
+    runtime: node
+    rootDir: src/server
+    buildCommand: npm run render:build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: SEED_ONCE
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lilybloom-db
+          property: connectionString
+      # Add these in Render Dashboard → Environment (secrets):
+      # ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET, SESSION_SECRET, COOKIE_SECRET
+      # CLIENT_URL_PROD, ALLOWED_ORIGINS
+      # SEED_ONCE=1 is set above so the build runs seed once when no users exist.
+
+databases:
+  - name: lilybloom-db
+    plan: free
+    databaseName: lilybloom
+    user: lilybloom
