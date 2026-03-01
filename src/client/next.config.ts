@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "export",
+  trailingSlash: true,
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -25,6 +27,7 @@ const nextConfig: NextConfig = {
       "i5.walmartimages.com",
       "lh3.googleusercontent.com",
       "res.cloudinary.com",
+      "firebasestorage.googleapis.com",
       "pbs.twimg.com",
       "store.storeimages.cdn-apple.com",
     ],

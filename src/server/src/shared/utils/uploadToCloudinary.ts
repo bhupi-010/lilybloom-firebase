@@ -1,10 +1,22 @@
 import { v2 as cloudinary } from "cloudinary";
+import { uploadToFirebaseStorage } from "./uploadToFirebaseStorage";
 
-export const uploadToCloudinary = async (files: any) => {
+const FIREBASE_MODE = process.env.FIREBASE_MODE === "true";
+
+export const uploadToCloudinary = async (files: { buffer: Buffer; mimetype?: string }[]) => {
+  if (FIREBASE_MODE) {
+    try {
+      return await uploadToFirebaseStorage(files);
+    } catch (error) {
+      console.error("Error uploading to Firebase Storage:", error);
+      return [];
+    }
+  }
+
   try {
     const uploadPromises = files.map(
-      (file: any) =>
-        new Promise((resolve, reject) => {
+      (file: { buffer: Buffer }) =>
+        new Promise<{ url: string; public_id: string }>((resolve, reject) => {
           cloudinary.uploader
             .upload_stream(
               {
@@ -28,8 +40,8 @@ export const uploadToCloudinary = async (files: any) => {
 
     const results = await Promise.allSettled(uploadPromises);
     const successfulUploads = results
-      .filter((result) => result.status === "fulfilled")
-      .map((result: any) => result.value);
+      .filter((result): result is PromiseFulfilledResult<{ url: string; public_id: string }> => result.status === "fulfilled")
+      .map((result) => result.value);
 
     return successfulUploads;
   } catch (error) {
